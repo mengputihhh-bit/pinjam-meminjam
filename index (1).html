@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catatan Utang Geng</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fb;--card:#fff;--tx:#1f2a44;--mut:#6b7280;--bd:#e3e7ef;--red:#c0392b;--grn:#1e8449;--inp:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161f;--card:#1c2230;--tx:#e8ecf5;--mut:#9aa4b8;--bd:#2c3446;--red:#ff7b6b;--grn:#5fd18c;--inp:#252d3f}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#12161f;--card:#1c2230;--tx:#e8ecf5;--mut:#9aa4b8;--bd:#2c3446;--red:#ff7b6b;--grn:#5fd18c;--inp:#252d3f}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 Arial,Helvetica,sans-serif;padding:16px;max-width:980px;margin:auto}
+h1{text-align:center;margin:8px 0 2px}h2{font-size:17px;margin:0 0 10px}
+.sub{text-align:center;color:var(--mut);font-size:12px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.top .card{text-align:center;margin:0}.top b{display:block;font-size:20px;margin-top:4px}
+.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.blk{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--bd)}
+.bh{padding:12px;font-size:21px;font-weight:700;text-align:center;color:#1f2a44}
+.bb{padding:10px 12px}.row{display:flex;justify-content:space-between;padding:4px 0}
+.debt{font-size:19px;font-weight:700;color:var(--red)}.st{text-align:center;font-weight:700;padding:6px;border-radius:8px;background:var(--bg);margin:6px 0}
+.mut{color:var(--mut);font-size:12px;margin-top:6px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,select,button{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
+button{cursor:pointer;background:#1f3864;color:#fff;border:0;font-weight:700}button.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd);width:auto}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sh{display:flex;gap:8px;align-items:center;margin-top:6px}.sh input[type=checkbox]{width:20px}.sh span{width:70px}
+.msg{color:var(--red);font-size:13px;min-height:18px;margin-top:6px}
+.h{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding:8px 0;font-size:13px}
+.x{background:none;color:var(--red);border:0;width:auto;padding:0 6px;font-size:18px}
+</style></head><body>
+<h1>💸 Catatan Utang Geng</h1>
+<div class="sub" id="sync">Memuat…</div>
+<div class="top"><div class="card">🧮 Total Pengeluaran<b id="tot"></b></div><div class="card">🔥 Utang Masih Beredar<b id="beredar"></b></div></div>
+<div class="blocks" id="blocks"></div>
+<div class="card"><h2>🧾 Catat Talangan / Patungan</h2>
+<div class="g2"><div><label>Tanggal</label><input type="date" id="td"></div><div><label>Yang bayar (talangan)</label><select id="tp"></select></div></div>
+<label>Keterangan</label><input id="tk" placeholder="Makan bakso, bensin, dll">
+<label>Total bayar (Rp)</label><input type="number" id="tt" inputmode="numeric" min="0">
+<label>Bagian tiap orang (centang yang ikut)</label><div id="sh"></div>
+<div style="margin-top:10px;display:flex;gap:8px"><button class="s" id="rata" type="button">Bagi rata</button><button id="ts" type="button">Simpan talangan</button></div><div class="msg" id="m1"></div></div>
+<div class="card"><h2>💵 Catat Pelunasan</h2>
+<div class="g2"><div><label>Tanggal</label><input type="date" id="pd"></div><div><label>Jumlah (Rp)</label><input type="number" id="pa" inputmode="numeric" min="0"></div>
+<div><label>Yang membayar utang</label><select id="pf"></select></div><div><label>Kepada</label><select id="pt"></select></div></div>
+<div style="margin-top:10px"><button id="ps" type="button">Simpan pelunasan</button></div><div class="msg" id="m2"></div></div>
+<div class="card"><h2>🕘 Riwayat</h2><div id="hist"></div></div>
+<script type="module">
+const N=[["Dea","🐱","#F4B183"],["Elni","🐶","#9DC3E6"],["Weni","🦊","#A9D18E"],["Febri","🐼","#FFD966"]];
+const rp=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let T=[],P=[],db=null;
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const opts=N.map(n=>`<option>${n[0]}</option>`).join("");
+["tp","pf","pt"].forEach(i=>$(i).innerHTML=opts);$("pt").selectedIndex=1;$("td").value=$("pd").value=today();
+$("sh").innerHTML=N.map((n,i)=>`<div class="sh"><input type="checkbox" id="c${i}" checked><span>${n[1]} ${n[0]}</span><input type="number" id="s${i}" inputmode="numeric" min="0" placeholder="0"></div>`).join("");
+const net=(a,b)=>T.filter(t=>t.payer===N[b][0]).reduce((s,t)=>s+(+t.s[N[a][0]]||0),0)-P.filter(p=>p.from===N[a][0]&&p.to===N[b][0]).reduce((s,p)=>s+p.amt,0);
+const owe=(i,j)=>Math.max(0,Math.round(net(i,j)-net(j,i)));
+function render(){
+  let all=0;
+  $("blocks").innerHTML=N.map((n,i)=>{
+    const o=N.map((_,j)=>j===i?0:owe(i,j)),d=o.reduce((a,b)=>a+b,0);all+=d;
+    const used=T.reduce((s,t)=>s+(+t.s[n[0]]||0),0);
+    return `<div class="blk"><div class="bh" style="background:${n[2]}">${n[1]} ${n[0]}</div><div class="bb">
+    <div class="row"><span>😬 Total Hutang</span><span class="debt">${rp(d)}</span></div>
+    <div class="st">${d>0?"⚠️ Harus bayar dulu":"🎉 Tidak ada hutang"}</div>
+    <div class="mut">Harus bayar ke:</div>
+    ${N.map((m,j)=>j===i?"":`<div class="row"><span>→ ${m[1]} ${m[0]}</span><b>${rp(o[j])}</b></div>`).join("")}
+    <div class="row" style="border-top:1px solid var(--bd);margin-top:6px"><span>🍽️ Uang Terpakai</span><b>${rp(used)}</b></div></div></div>`}).join("");
+  $("tot").textContent=rp(T.reduce((s,t)=>s+t.total,0));$("beredar").textContent=rp(all);
+  const h=[...T.map(t=>({k:"talangan",d:t.date,id:t.id,x:`🧾 <b>${esc(t.note||"Tanpa keterangan")}</b> · ${esc(t.payer)} menalangi ${rp(t.total)}`})),
+           ...P.map(p=>({k:"pelunasan",d:p.date,id:p.id,x:`💵 ${esc(p.from)} → ${esc(p.to)} · ${rp(p.amt)}`}))].sort((a,b)=>b.d<a.d?-1:1);
+  $("hist").innerHTML=h.length?h.map(e=>`<div class="h"><div>${esc(e.d)}<br>${e.x}</div><button class="x" data-k="${e.k}" data-id="${esc(e.id)}" title="Hapus">×</button></div>`).join(""):'<div class="mut">Belum ada catatan.</div>';
+}
+$("hist").onclick=async e=>{const b=e.target.closest("button");if(!b||!confirm("Hapus catatan ini?"))return;
+  const {k,id}=b.dataset;try{if(db)await db.deleteDoc(db.doc(db.fs,k,id));else{if(k==="talangan")T=T.filter(t=>t.id!==id);else P=P.filter(p=>p.id!==id);render()}}catch(x){alert("Gagal menghapus")}};
+async function save(k,o){if(db)await db.addDoc(db.collection(db.fs,k),o);else{(k==="talangan"?T:P).push({id:String(Date.now()),...o});render()}}
+$("rata").onclick=()=>{const t=Math.round(+$("tt").value||0),on=N.map((_,i)=>$("c"+i).checked),c=on.filter(Boolean).length;if(!c)return;
+  const base=Math.floor(t/c);let rest=t-base*c;
+  N.forEach((_,i)=>{if(on[i]){$("s"+i).value=base+rest;rest=0}else $("s"+i).value=0})};
+$("ts").onclick=async()=>{const t=+$("tt").value,s={};let sum=0;
+  N.forEach((n,i)=>{const v=$("c"+i).checked?(+$("s"+i).value||0):0;s[n[0]]=v;sum+=v});
+  if(!(t>0))return $("m1").textContent="Isi total bayar dulu.";
+  if(Math.round(sum)!==Math.round(t))return $("m1").textContent=`Jumlah bagian ${rp(sum)} belum sama dengan total ${rp(t)} (selisih ${rp(t-sum)}).`;
+  $("m1").textContent="";
+  try{await save("talangan",{date:$("td").value||today(),note:$("tk").value.trim(),payer:$("tp").value,total:t,s});
+    $("tk").value=$("tt").value="";N.forEach((_,i)=>$("s"+i).value="")}catch(e){$("m1").textContent="Gagal menyimpan. Pastikan kamu sudah login dan punya izin mengedit."}};
+$("ps").onclick=async()=>{const a=+$("pa").value;
+  if(!(a>0))return $("m2").textContent="Isi jumlah pelunasan.";
+  if($("pf").value===$("pt").value)return $("m2").textContent="Pengirim dan penerima harus orang berbeda.";
+  $("m2").textContent="";
+  try{await save("pelunasan",{date:$("pd").value||today(),from:$("pf").value,to:$("pt").value,amt:a});$("pa").value=""}catch(e){$("m2").textContent="Gagal menyimpan. Pastikan kamu sudah login dan punya izin mengedit."}};
+render();
+const cfg={
+  apiKey:"AIzaSyBU5SP8OtI8J81mIRP5iBvBGwmSha0kYaM",
+  authDomain:"pinjam-meminjam.firebaseapp.com",
+  projectId:"pinjam-meminjam",
+  storageBucket:"pinjam-meminjam.firebasestorage.app",
+  messagingSenderId:"780707600416",
+  appId:"1:780707600416:web:b03b1c78e38227e0744445"
+};
+(async()=>{
+  try{
+    const B="https://www.gstatic.com/firebasejs/10.12.2/";
+    const {initializeApp}=await import(B+"firebase-app.js");
+    const m=await import(B+"firebase-firestore.js");
+    const app=initializeApp(cfg);
+    db={fs:m.getFirestore(app),collection:m.collection,addDoc:m.addDoc,deleteDoc:m.deleteDoc,doc:m.doc};
+    const err=()=>$("sync").textContent="⚠️ Gagal memuat data bersama. Cek koneksi internet atau aturan akses Firebase.";
+    $("sync").textContent="✅ Tersinkron: semua anggota melihat data yang sama";
+    m.onSnapshot(m.collection(db.fs,"talangan"),s=>{T=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
+    m.onSnapshot(m.collection(db.fs,"pelunasan"),s=>{P=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
+  }catch(e){db=null;$("sync").textContent="⚠️ Gagal terhubung ke database. Data tidak tersimpan bersama."}
+})();
+</script></body></html>
