@@ -19,7 +19,7 @@ h1{text-align:center;margin:8px 0 2px}h2{font-size:17px;margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
 .top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
 .top .card{text-align:center;margin:0}.top b{display:block;font-size:20px;margin-top:4px}
-.blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
 .blk{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--bd)}
 .bh{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;font-size:21px;font-weight:700;text-align:center;color:#1f2a44}
 .bb{padding:10px 12px}.row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.row span{display:flex;align-items:center;gap:6px}.av{border-radius:50%;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.8)}
@@ -32,6 +32,13 @@ button{cursor:pointer;background:#1f3864;color:#fff;border:0;font-weight:700}but
 .msg{color:var(--red);font-size:13px;min-height:18px;margin-top:6px}
 .h{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding:8px 0;font-size:13px}
 .x{background:none;color:var(--red);border:0;width:auto;padding:0 6px;font-size:18px}
+@media(max-width:600px){
+body{padding:10px}.blocks{gap:8px}
+.bh{font-size:16px;padding:9px 4px;gap:6px}.bb{padding:8px 8px}
+.row{font-size:12px;flex-wrap:wrap;gap:2px 6px}.row span{gap:4px}.debt{font-size:15px}
+.st{font-size:11px;padding:5px 2px}.mut{font-size:11px}
+.top .card{padding:10px}.top b{font-size:16px}
+}
 </style></head><body>
 <h1>💸 Catatan Utang Geng</h1>
 <div class="sub" id="sync">Memuat…</div>
