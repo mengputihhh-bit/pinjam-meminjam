@@ -23,7 +23,7 @@ h1{text-align:center;margin:8px 0 2px}h2{font-size:17px;margin:0 0 10px}
 .blk{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--bd)}
 .bh{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;font-size:21px;font-weight:700;text-align:center;color:#1f2a44}
 .bb{padding:10px 12px}.row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.row span{display:flex;align-items:center;gap:6px}.av{border-radius:50%;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.8)}
-.debt{font-size:19px;font-weight:700;color:var(--red)}.st{text-align:center;font-weight:700;padding:6px;border-radius:8px;background:var(--bg);margin:6px 0}
+.debt{font-size:22px;font-weight:700;color:var(--red);text-align:center;margin:2px 0 6px}.tl{text-align:center;font-weight:700;font-size:15px}.used{text-align:center;border-top:1px solid var(--bd);margin-top:8px;padding-top:6px}.used .mut{margin:0}.used b{font-size:14px}.st{text-align:center;font-weight:700;padding:6px;border-radius:8px;background:var(--bg);margin:6px 0}
 .mut{color:var(--mut);font-size:12px;margin-top:6px}
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
 input,select,button{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
@@ -35,14 +35,14 @@ button{cursor:pointer;background:#1f3864;color:#fff;border:0;font-weight:700}but
 @media(max-width:600px){
 body{padding:10px}.blocks{gap:8px}
 .bh{font-size:16px;padding:9px 4px;gap:6px}.bb{padding:8px 8px}
-.row{font-size:12px;flex-wrap:wrap;gap:2px 6px}.row span{gap:4px}.debt{font-size:15px}
+.row{font-size:12px;flex-wrap:wrap;gap:2px 6px}.row span{gap:4px}.debt{font-size:18px}.tl{font-size:13px}
 .st{font-size:11px;padding:5px 2px}.mut{font-size:11px}
 .top .card{padding:10px}.top b{font-size:16px}
 }
 </style></head><body>
 <h1>💸 Catatan Utang Geng</h1>
 <div class="sub" id="sync">Memuat…</div>
-<div class="top"><div class="card">🧮 Total Pengeluaran<b id="tot"></b></div><div class="card">🔥 Utang Masih Beredar<b id="beredar"></b></div></div>
+<div class="top"><div class="card">🧮 Total Pengeluaran<b id="tot"></b></div><div class="card">🔥 Total Utang<b id="beredar"></b></div></div>
 <div class="blocks" id="blocks"></div>
 <div class="card"><h2>🧾 Catat Talangan / Patungan</h2>
 <div class="g2"><div><label>Tanggal</label><input type="date" id="td"></div><div><label>Yang bayar (talangan)</label><select id="tp"></select></div></div>
@@ -74,11 +74,12 @@ function render(){
     const o=N.map((_,j)=>j===i?0:owe(i,j)),d=o.reduce((a,b)=>a+b,0);all+=d;
     const used=T.reduce((s,t)=>s+(+t.s[n[0]]||0),0);
     return `<div class="blk"><div class="bh" style="background:${n[2]}">${av(n)}<span>${n[0]}</span></div><div class="bb">
-    <div class="row"><span>😬 Total Hutang</span><span class="debt">${rp(d)}</span></div>
-    <div class="st">${d>0?"⚠️ Harus bayar dulu":"🎉 Tidak ada hutang"}</div>
-    <div class="mut">Harus bayar ke:</div>
-    ${N.map((m,j)=>j===i?"":`<div class="row"><span>→ ${av(m,24)} ${m[0]}</span><b>${rp(o[j])}</b></div>`).join("")}
-    <div class="row" style="border-top:1px solid var(--bd);margin-top:6px"><span>🍽️ Uang Terpakai</span><b>${rp(used)}</b></div></div></div>`}).join("");
+    <div class="tl">Total Hutang!</div>
+    <div class="debt">${rp(d)}</div>
+    ${d>0?"":'<div class="st">🎉 Tidak ada hutang</div>'}
+    <div class="mut">Harus bayar</div>
+    ${N.map((m,j)=>j===i?"":`<div class="row"><span>${av(m,24)} ${m[0]}</span><b>${rp(o[j])}</b></div>`).join("")}
+    <div class="used"><div class="mut">🍽️ Uang Terpakai</div><b>${rp(used)}</b></div></div></div>`}).join("");
   $("tot").textContent=rp(T.reduce((s,t)=>s+t.total,0));$("beredar").textContent=rp(all);
   const h=[...T.map(t=>({k:"talangan",d:t.date,id:t.id,x:`🧾 <b>${esc(t.note||"Tanpa keterangan")}</b> · ${esc(t.payer)} menalangi ${rp(t.total)}`})),
            ...P.map(p=>({k:"pelunasan",d:p.date,id:p.id,x:`💵 ${esc(p.from)} → ${esc(p.to)} · ${rp(p.amt)}`}))].sort((a,b)=>b.d<a.d?-1:1);
