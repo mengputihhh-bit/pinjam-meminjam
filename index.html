@@ -2,6 +2,12 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catatan Utang Geng</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1F3864">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Utang Geng">
 <style>
 :root{color-scheme:light;--bg:#f4f6fb;--card:#fff;--tx:#1f2a44;--mut:#6b7280;--bd:#e3e7ef;--red:#c0392b;--grn:#1e8449;--inp:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#12161f;--card:#1c2230;--tx:#e8ecf5;--mut:#9aa4b8;--bd:#2c3446;--red:#ff7b6b;--grn:#5fd18c;--inp:#252d3f}}
@@ -15,14 +21,14 @@ h1{text-align:center;margin:8px 0 2px}h2{font-size:17px;margin:0 0 10px}
 .top .card{text-align:center;margin:0}.top b{display:block;font-size:20px;margin-top:4px}
 .blocks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
 .blk{border-radius:14px;overflow:hidden;background:var(--card);border:1px solid var(--bd)}
-.bh{padding:12px;font-size:21px;font-weight:700;text-align:center;color:#1f2a44}
-.bb{padding:10px 12px}.row{display:flex;justify-content:space-between;padding:4px 0}
+.bh{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;font-size:21px;font-weight:700;text-align:center;color:#1f2a44}
+.bb{padding:10px 12px}.row{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.row span{display:flex;align-items:center;gap:6px}.av{border-radius:50%;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.8)}
 .debt{font-size:19px;font-weight:700;color:var(--red)}.st{text-align:center;font-weight:700;padding:6px;border-radius:8px;background:var(--bg);margin:6px 0}
 .mut{color:var(--mut);font-size:12px;margin-top:6px}
 label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
 input,select,button{font:inherit;color:var(--tx);background:var(--inp);border:1px solid var(--bd);border-radius:8px;padding:8px;width:100%}
 button{cursor:pointer;background:#1f3864;color:#fff;border:0;font-weight:700}button.s{background:var(--bg);color:var(--tx);border:1px solid var(--bd);width:auto}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sh{display:flex;gap:8px;align-items:center;margin-top:6px}.sh input[type=checkbox]{width:20px}.sh span{width:70px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sh{display:flex;gap:8px;align-items:center;margin-top:6px}.sh input[type=checkbox]{width:20px}.sh span{width:96px;display:flex;align-items:center;gap:6px}
 .msg{color:var(--red);font-size:13px;min-height:18px;margin-top:6px}
 .h{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--bd);padding:8px 0;font-size:13px}
 .x{background:none;color:var(--red);border:0;width:auto;padding:0 6px;font-size:18px}
@@ -44,6 +50,7 @@ button{cursor:pointer;background:#1f3864;color:#fff;border:0;font-weight:700}but
 <div class="card"><h2>🕘 Riwayat</h2><div id="hist"></div></div>
 <script type="module">
 const N=[["Dea","🐱","#F4B183"],["Elni","🐶","#9DC3E6"],["Weni","🦊","#A9D18E"],["Febri","🐼","#FFD966"]];
+const av=(n,s=56)=>{const b=n[0].toLowerCase();return `<img class="av" style="width:${s}px;height:${s}px" src="${b}.jpg" alt="" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='${b}.png'}else{this.replaceWith(document.createTextNode('${n[1]}'))}">`};
 const rp=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -51,7 +58,7 @@ let T=[],P=[],db=null;
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const opts=N.map(n=>`<option>${n[0]}</option>`).join("");
 ["tp","pf","pt"].forEach(i=>$(i).innerHTML=opts);$("pt").selectedIndex=1;$("td").value=$("pd").value=today();
-$("sh").innerHTML=N.map((n,i)=>`<div class="sh"><input type="checkbox" id="c${i}" checked><span>${n[1]} ${n[0]}</span><input type="number" id="s${i}" inputmode="numeric" min="0" placeholder="0"></div>`).join("");
+$("sh").innerHTML=N.map((n,i)=>`<div class="sh"><input type="checkbox" id="c${i}" checked><span>${av(n,24)} ${n[0]}</span><input type="number" id="s${i}" inputmode="numeric" min="0" placeholder="0"></div>`).join("");
 const net=(a,b)=>T.filter(t=>t.payer===N[b][0]).reduce((s,t)=>s+(+t.s[N[a][0]]||0),0)-P.filter(p=>p.from===N[a][0]&&p.to===N[b][0]).reduce((s,p)=>s+p.amt,0);
 const owe=(i,j)=>Math.max(0,Math.round(net(i,j)-net(j,i)));
 function render(){
@@ -59,11 +66,11 @@ function render(){
   $("blocks").innerHTML=N.map((n,i)=>{
     const o=N.map((_,j)=>j===i?0:owe(i,j)),d=o.reduce((a,b)=>a+b,0);all+=d;
     const used=T.reduce((s,t)=>s+(+t.s[n[0]]||0),0);
-    return `<div class="blk"><div class="bh" style="background:${n[2]}">${n[1]} ${n[0]}</div><div class="bb">
+    return `<div class="blk"><div class="bh" style="background:${n[2]}">${av(n)}<span>${n[0]}</span></div><div class="bb">
     <div class="row"><span>😬 Total Hutang</span><span class="debt">${rp(d)}</span></div>
     <div class="st">${d>0?"⚠️ Harus bayar dulu":"🎉 Tidak ada hutang"}</div>
     <div class="mut">Harus bayar ke:</div>
-    ${N.map((m,j)=>j===i?"":`<div class="row"><span>→ ${m[1]} ${m[0]}</span><b>${rp(o[j])}</b></div>`).join("")}
+    ${N.map((m,j)=>j===i?"":`<div class="row"><span>→ ${av(m,24)} ${m[0]}</span><b>${rp(o[j])}</b></div>`).join("")}
     <div class="row" style="border-top:1px solid var(--bd);margin-top:6px"><span>🍽️ Uang Terpakai</span><b>${rp(used)}</b></div></div></div>`}).join("");
   $("tot").textContent=rp(T.reduce((s,t)=>s+t.total,0));$("beredar").textContent=rp(all);
   const h=[...T.map(t=>({k:"talangan",d:t.date,id:t.id,x:`🧾 <b>${esc(t.note||"Tanpa keterangan")}</b> · ${esc(t.payer)} menalangi ${rp(t.total)}`})),
